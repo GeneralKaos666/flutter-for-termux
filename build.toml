@@ -1,10 +1,10 @@
 [flutter]
-tag = '3.50.2'
+tag = '3.50.3'
 repo = 'https://github.com/flutter/flutter'
 path = './flutter'
-dart_version = '3.14.2'
-framework_revision = '7ba05ddf9b7af365a5d690bd7c42718d74a17a75'
-framework_commit_date = '2026-12-04 16:16:04 -0700'
+dart_version = '3.14.3'
+framework_revision = '493b58a7f990b9f69491a0116208c713946ece77'
+framework_commit_date = '2026-12-10 12:52:49 -0700'
 devtools_version = '2.60.0'
 
 [ndk]
