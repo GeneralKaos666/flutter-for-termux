@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Automation
+- **Upstream Flutter notes are now vendored in this repository.** `autorelease` fetches the upstream markdown at each Flutter bump: a new `major.minor` line from `flutter/website`'s `release-notes-X.Y.0.md`, a same-line patch or hotfix from `flutter/flutter`'s root `CHANGELOG.md` (`### [<tag>]`). It writes `docs/releases/upstream/flutter-X.Y.0.md` or `flutter-X.Y.Z.md` (front matter stripped, relative links absolutized), commits it with the bump, and links it under `### Upstream Flutter X.Y` in this changelog. The `docs.flutter.dev` pointer stays as the fallback, and a missing upstream page or failed fetch only warns, never blocks the release (`scripts/ci/vendor_upstream_notes.py`).
 
 ## [3.50.0-7] - 2026-11-20
 

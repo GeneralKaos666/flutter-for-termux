@@ -678,6 +678,14 @@ The release flow:
    changed since the previous release, and it never relabels the respin
    sections it archives.
 
+   `autorelease` also vendors the upstream Flutter notes under
+   `docs/releases/upstream/` (`scripts/ci/vendor_upstream_notes.py`): the
+   detailed `flutter/website` series page for a new `major.minor` line, or
+   the `flutter/flutter` `CHANGELOG.md` section for a same-line patch. The
+   changelog links the vendored markdown next to the `docs.flutter.dev`
+   pointer, so the exact upstream entries stay readable offline. A missing
+   upstream page or a failed fetch only warns; the bump still ships.
+
    > Pin window: this change ships as `3.50.3-1`, so the documented download URL
    > names a release tag that does not exist until that build publishes.
    > `sync_release_pins.py` rewrites the pins and doc tables to the published

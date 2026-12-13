@@ -1377,6 +1377,154 @@ class ReleaseNotesTest(unittest.TestCase):
         )
 
 
+WEBSITE_NOTES = (
+    '---\n'
+    'title: Flutter 3.51.0 release notes\n'
+    '---\n'
+    '\n'
+    "This page has release notes for Flutter 3.51.\n\n"
+    "## What's changed\n\n"
+    '* A change by @someone in [123](https://github.com/flutter/flutter/pull/123)\n'
+)
+
+FLUTTER_CHANGELOG = (
+    '# Flutter changelog\n\n'
+    '## Flutter 3.47 Changes\n\n'
+    '### [3.47.7](https://github.com/flutter/flutter/releases/tag/3.47.7)\n'
+    '- [flutter/1](https://github.com/flutter/flutter/issues/1) Handler fix.\n\n'
+    '### [3.47.70](https://github.com/flutter/flutter/releases/tag/3.47.70)\n'
+    '- unrelated\n\n'
+    '## Flutter 3.50 Changes\n\n'
+    '### [3.50.0](https://github.com/flutter/flutter/releases/tag/3.50.0)\n'
+    'Read the [release notes](https://docs.flutter.dev/release/release-notes/release-notes-3.50.0).\n'
+)
+
+
+class VendorUpstreamNotesTest(unittest.TestCase):
+    def setUp(self):
+        self.vendor = _load_ci_script('vendor_upstream_notes.py')
+
+    def test_new_series_selects_website_notes(self):
+        self.assertEqual(self.vendor.release_kind('3.51.0', '3.50.1'), 'series')
+        self.assertEqual(self.vendor.release_kind('3.50.2', '3.50.1'), 'hotfix')
+        self.assertIn('flutter/website', self.vendor.source_url('3.51.0', 'series'))
+        self.assertIn(
+            'flutter/flutter/3.50.2', self.vendor.source_url('3.50.2', 'hotfix')
+        )
+
+    def test_front_matter_is_stripped(self):
+        text = self.vendor.strip_front_matter(WEBSITE_NOTES)
+        self.assertTrue(text.startswith("This page has release notes"))
+        self.assertNotIn('title:', text)
+
+    def test_hotfix_section_matches_exact_tag(self):
+        self.assertEqual(
+            self.vendor.extract_changelog_section('3.47.7', FLUTTER_CHANGELOG),
+            '- [flutter/1](https://github.com/flutter/flutter/issues/1) Handler fix.',
+        )
+        self.assertEqual(self.vendor.extract_changelog_section('3.47.8', FLUTTER_CHANGELOG), '')
+
+    def test_relative_links_are_absolutized(self):
+        text = self.vendor.absolutize_md_links(
+            'See [guide](../guide.md) and [site](https://example.test/x.md).',
+            'https://example.test/release/release-notes-3.51.0.md',
+        )
+        self.assertIn('https://example.test/guide.md', text)
+        self.assertIn('https://example.test/x.md', text)
+        self.assertEqual(self.vendor.repo_safety_problem(text), '')
+
+    def test_changelog_link_is_idempotent(self):
+        text = '## [Unreleased]\n\n## [3.50.1-1]\n\n- old\n'
+        once, outcome = self.vendor.add_vendored_link(
+            text,
+            tag='3.51.0',
+            kind='series',
+            url='https://example.test/upstream/flutter-3.51.0.md',
+            imported='2026-12-13',
+        )
+        self.assertEqual(outcome, 'added')
+        twice, again = self.vendor.add_vendored_link(
+            once,
+            tag='3.51.0',
+            kind='series',
+            url='https://example.test/upstream/flutter-3.51.0.md',
+            imported='2026-12-13',
+        )
+        self.assertEqual(again, 'already-present')
+        self.assertEqual(twice, once)
+        self.assertIn('### Upstream Flutter 3.51', once)
+        self.assertIn('upstream/flutter-3.51.0.md', once)
+
+    def test_repo_link_path_is_relative_to_checkout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            target = root / 'docs' / 'releases' / 'upstream' / 'flutter-3.51.0.md'
+            self.assertEqual(
+                self.vendor.repo_link_path(target, root),
+                'docs/releases/upstream/flutter-3.51.0.md',
+            )
+
+    def test_vendor_writes_file_and_changelog_link(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            output = root / 'upstream'
+            changelog = root / 'CHANGELOG.md'
+            changelog.write_text('## [Unreleased]\n\n- wip\n', encoding='utf-8')
+            result = self.vendor.vendor(
+                tag='3.51.0',
+                previous_tag='3.50.1',
+                output_dir=output,
+                changelog=changelog,
+                fetch=lambda _url: WEBSITE_NOTES,
+                imported='2026-12-13',
+                repo_url='https://example.test/repo',
+            )
+            self.assertEqual(result.outcome, 'vendored')
+            path = output / 'flutter-3.51.0.md'
+            self.assertTrue(path.is_file())
+            vendored = path.read_text(encoding='utf-8')
+            self.assertIn('Upstream source: https://raw.githubusercontent.com', vendored)
+            self.assertNotIn('title:', vendored)
+            text = changelog.read_text(encoding='utf-8')
+            self.assertIn('### Upstream Flutter 3.51', text)
+            self.assertIn('https://example.test/repo/blob/main/', text)
+
+    def test_hotfix_vendor_extracts_only_that_section(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            result = self.vendor.vendor(
+                tag='3.47.7',
+                previous_tag='3.47.6',
+                output_dir=root,
+                changelog=root / 'missing.md',
+                fetch=lambda _url: FLUTTER_CHANGELOG,
+                imported='2026-12-13',
+            )
+            self.assertEqual(result.outcome, 'vendored')
+            text = (root / 'flutter-3.47.7.md').read_text(encoding='utf-8')
+            self.assertIn('Handler fix', text)
+            self.assertNotIn('unrelated', text)
+
+    def test_fetch_failure_leaves_changelog_untouched(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            changelog = root / 'CHANGELOG.md'
+            changelog.write_text('## [Unreleased]\n\n- wip\n', encoding='utf-8')
+            result = self.vendor.vendor(
+                tag='3.51.0',
+                previous_tag='3.50.1',
+                output_dir=root / 'upstream',
+                changelog=changelog,
+                fetch=lambda _url: None,
+                imported='2026-12-13',
+            )
+            self.assertEqual(result.outcome, 'fetch-failed')
+            self.assertFalse((root / 'upstream').exists())
+            self.assertEqual(
+                changelog.read_text(encoding='utf-8'), '## [Unreleased]\n\n- wip\n'
+            )
+
+
 class CloseChangelogSectionTest(unittest.TestCase):
     def setUp(self):
         self.close = _load_ci_script('close_changelog_section.py')

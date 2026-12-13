@@ -237,6 +237,22 @@ jobs:
             --notes-available "$AVAIL" || true
           git diff --check
 
+      - name: Vendor upstream release notes
+        if: steps.check.outputs.should_release == 'true'
+        env:
+          NEW_TAG: ${{ steps.detect.outputs.TAG }}
+          OLD_TAG: ${{ steps.current.outputs.OLD_TAG }}
+        run: |
+          set -euo pipefail
+          # Keep the upstream markdown in this repository (a new major.minor
+          # line comes from flutter/website; a patch or hotfix comes from
+          # flutter/flutter's CHANGELOG). Missing upstream pages are warnings,
+          # never a release blocker: the docs.flutter.dev pointer still ships.
+          python3 scripts/ci/vendor_upstream_notes.py \
+            --tag "$NEW_TAG" \
+            --previous-tag "$OLD_TAG"
+          git diff --check
+
       - name: Verify version sync before pushing
         if: steps.check.outputs.should_release == 'true'
         run: |
