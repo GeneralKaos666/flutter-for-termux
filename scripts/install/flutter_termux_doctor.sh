@@ -80,9 +80,9 @@ if [ ! -f "$MANIFEST_PATH" ] && [ -f "$FLUTTER_BASE_DIR/bin/cache/canonical_mani
     MANIFEST_PATH="$FLUTTER_BASE_DIR/bin/cache/canonical_manifest.json"
 fi
 
-EXP_VER="3.50.3"
-EXP_REV="493b58a7f990b9f69491a0116208c713946ece77"
-EXP_DART="3.14.3"
+EXP_VER="3.50.4"
+EXP_REV="fd84ba6db81a704a5cc59ea539c3ecc244c930b3"
+EXP_DART="3.14.4"
 if [ -f "$MANIFEST_PATH" ]; then
     m_v="$(grep -o '"flutter_version": *"[^"]*"' "$MANIFEST_PATH" 2>/dev/null | cut -d'"' -f4 || echo "")"
     m_r="$(grep -o '"framework_revision": *"[^"]*"' "$MANIFEST_PATH" 2>/dev/null | cut -d'"' -f4 || echo "")"

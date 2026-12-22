@@ -356,7 +356,7 @@ patch_plugin_utils() {
 	# code, so the generated `androidComponents.finalizeDsl { ... }` fails to
 	# compile with "Only safe (?.) or non-null asserted (!!.) calls are allowed
 	# on a nullable receiver of type 'AndroidComponentsExtension<*, *, *>?'"
-	# (Flutter 3.50.3, flutter_tools/gradle). Replacing the whole body keeps the
+	# (Flutter 3.50.4, flutter_tools/gradle). Replacing the whole body keeps the
 	# same runtime behaviour (NDK is preinstalled on Termux) with no dead code.
 	if grep -F -q "Termux: NDK provisioning disabled" "$1"; then return 0; fi
 	grep -q "fun forceNdkDownload" "$1" || return 1
@@ -1016,11 +1016,11 @@ git_synth() {
 }
 
 # Load canonical metadata from packaged manifest or embedded source-of-truth constants
-CANONICAL_FLUTTER_VER="3.50.3"
-CANONICAL_FRAMEWORK_REV="493b58a7f990b9f69491a0116208c713946ece77"
-CANONICAL_FRAMEWORK_DATE="2026-12-10 12:52:49 -0700"
+CANONICAL_FLUTTER_VER="3.50.4"
+CANONICAL_FRAMEWORK_REV="fd84ba6db81a704a5cc59ea539c3ecc244c930b3"
+CANONICAL_FRAMEWORK_DATE="2026-12-18 16:50:26 -0700"
 CANONICAL_ENGINE_REV="$local_eng_ver"
-CANONICAL_DART_VER="3.14.3"
+CANONICAL_DART_VER="3.14.4"
 CANONICAL_DEVTOOLS_VER="2.60.0"
 CANONICAL_CHANNEL="stable"
 CANONICAL_REPO_URL="https://github.com/flutter/flutter.git"

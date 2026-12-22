@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## [3.50.3-1] - 2026-12-22
+
 ### Automation
 - **Upstream Flutter notes are now vendored in this repository.** `autorelease` fetches the upstream markdown at each Flutter bump: a new `major.minor` line from `flutter/website`'s `release-notes-X.Y.0.md`, a same-line patch or hotfix from `flutter/flutter`'s root `CHANGELOG.md` (`### [<tag>]`). It writes `docs/releases/upstream/flutter-X.Y.0.md` or `flutter-X.Y.Z.md` (front matter stripped, relative links absolutized), commits it with the bump, and links it under `### Upstream Flutter X.Y` in this changelog. The `docs.flutter.dev` pointer stays as the fallback, and a missing upstream page or failed fetch only warns, never blocks the release (`scripts/ci/vendor_upstream_notes.py`).
-
 ## [3.50.0-7] - 2026-11-20
 
 ### Build time
@@ -18,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The debug runtime mode is configured without ThinLTO.** `configure()` now defaults `lto` to off for the `debug` mode (whose engine only serves `flutter run -d linux`) and keeps it on for release and profile; `build.py configure --mode=debug --lto=true` restores it.
 
 ### Upstream Flutter 3.50
+- Vendored upstream notes: [Flutter 3.50.4 hotfix notes](https://github.com/GeneralKaos666/flutter-for-termux/blob/main/docs/releases/upstream/flutter-3.50.4.md) (imported 2026-12-22).
 - Stable release notes: https://docs.flutter.dev/release/release-notes/release-notes-3.50.0 (imported 2026-11-12; source verified).
 
 ### Upstream Flutter 3.47
